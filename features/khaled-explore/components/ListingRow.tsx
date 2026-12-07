@@ -21,8 +21,12 @@ export default function ListingRow({ guide }: Props) {
           {guide.title}
         </Text>
         <View className="mt-1 flex-row items-center">
-          <View className="h-8 w-8 items-center justify-center rounded-full bg-gray-200">
-            <Ionicons name="person" size={16} color="#9CA3AF" />
+          <View className="h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-gray-200">
+            {guide.author?.avatar_url ? (
+              <Photo uri={guide.author.avatar_url} style={{ width: 32, height: 32 }} />
+            ) : (
+              <Ionicons name="person" size={16} color="#9CA3AF" />
+            )}
           </View>
           <Text numberOfLines={1} className="ml-2 flex-1 text-base text-gray-500">
             {authorName(guide.author)}
