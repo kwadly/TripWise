@@ -1,21 +1,18 @@
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { router } from "expo-router";
+import { authorName, type Author } from "@/lib/types";
 
-export default function GuideIntro() {
+type Props = { description: string; destination: string; author: Author | null };
+
+export default function GuideIntro({ description, destination, author }: Props) {
   return (
     <View className="px-4 py-6">
-      <Text className="text-base leading-7 text-ink">
-        Are you looking for the best deli in New York City? You’re not alone!
-        Many of us love traveling on the TripWise team, so naturally we’re
-        always on the hunt to find the most popular spots anytime we travel
-        somewhere new.
-      </Text>
-
-      <Text className="mt-5 text-base font-bold text-ink">Why trust us</Text>
-      <Text className="mt-1 text-base leading-7 text-ink">
-        We gathered results from many reputable sites and blogs in one place and
-        ranked them by how many times they were mentioned, so you know you’re
-        getting the best of the best.
-      </Text>
+      <Pressable disabled={!author} onPress={() => author && router.push(`/users/${author.id}`)}>
+        <Text className="text-sm font-bold uppercase tracking-widest text-ink/60">
+          {destination} · by {authorName(author)}
+        </Text>
+      </Pressable>
+      {description ? <Text className="mt-3 text-base leading-7 text-ink">{description}</Text> : null}
     </View>
   );
 }

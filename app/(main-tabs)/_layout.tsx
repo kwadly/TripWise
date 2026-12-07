@@ -9,7 +9,7 @@ export default function MainTabsLayout() {
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.cream } }}
     >
       <Tabs.Screen name="(home)" />
-      <Tabs.Screen name="profile" />
+      <Tabs.Screen name="(profile)" />
     </Tabs>
   );
 }

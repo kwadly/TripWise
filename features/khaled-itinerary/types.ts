@@ -1,20 +1,10 @@
-import type { ImageSourcePropType } from "react-native";
+import type { ItineraryItem, RouteLeg } from "@/lib/types";
 
 export type ItineraryDay = {
-  id: string;
+  date: string;
   chip: string;
   title: string;
+  items: ItineraryItem[];
 };
 
-export type ItineraryPlace = {
-  id: number;
-  name: string;
-  hours: string;
-  category: string;
-  image: ImageSourcePropType;
-};
-
-export type RecommendedPlace = {
-  name: string;
-  image: ImageSourcePropType;
-};
+export type DayRoute = { legs: RouteLeg[] | undefined; loading: boolean; error: unknown };

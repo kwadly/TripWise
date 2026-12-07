@@ -13,6 +13,7 @@ export default function TripTabsLayout() {
       }}
     >
       <Tabs.Screen name="itinerary" />
+      <Tabs.Screen name="map" />
       <Tabs.Screen name="explore" />
       <Tabs.Screen name="budget" />
     </Tabs>

@@ -1,46 +1,48 @@
 import { View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-
-type PillProps = {
-  icon: keyof typeof Ionicons.glyphMap;
-  label: string;
-};
-
-function ActionPill({ icon, label }: PillProps) {
-  return (
-    <Pressable className="h-11 flex-row items-center rounded-full border border-white px-4 active:opacity-70">
-      <Ionicons name={icon} size={18} color="#ffffff" />
-      <Text className="ml-2 text-sm font-bold text-white">{label}</Text>
-    </Pressable>
-  );
-}
+import { formatMoney } from "@/lib/budget";
 
 type Props = {
-  amount?: string;
+  total: number;
+  budget: number | null;
+  remaining: number | null;
+  overBudget: boolean;
+  onEditBudget: () => void;
 };
 
-export default function BudgetSummary({ amount = "0.00" }: Props) {
+export default function BudgetSummary({ total, budget, remaining, overBudget, onEditBudget }: Props) {
+  const progress = budget ? Math.min(total / budget, 1) : 0;
   return (
     <View className="bg-ink px-4 pb-8 pt-4">
-      <View className="flex-row items-center justify-between">
-        <View className="w-6" />
-        <Text className="text-5xl font-bold text-white">EGP {amount}</Text>
-        <Pressable hitSlop={8}>
-          <Ionicons name="settings-sharp" size={22} color="#ffffff" />
-        </Pressable>
-      </View>
-
-      <Text className="mt-3 text-center text-base font-bold text-white">
-        Set a budget
+      <Text className="text-center text-sm font-semibold text-white/70">Spent so far</Text>
+      <Text adjustsFontSizeToFit numberOfLines={1} className="mt-1 text-center text-5xl font-bold text-white">
+        {formatMoney(total)}
       </Text>
 
-      <View className="mt-4 flex-row items-center justify-center gap-2">
-        <Pressable className="h-11 w-11 items-center justify-center rounded-full border border-white active:opacity-70">
-          <Ionicons name="person-add" size={18} color="#ffffff" />
+      {budget == null ? (
+        <Pressable onPress={onEditBudget} className="mt-4 items-center rounded-2xl border border-dashed border-white/40 px-4 py-3 active:opacity-70">
+          <View className="flex-row items-center">
+            <Ionicons name="add-circle-outline" size={18} color="#ffffff" />
+            <Text className="ml-2 text-base font-bold text-white">Set a trip budget</Text>
+          </View>
+          <Text className="mt-1 text-xs text-white/60">See how much you have left as you spend</Text>
         </Pressable>
-        <ActionPill icon="cash-outline" label="Group balances" />
-        <ActionPill icon="bar-chart-outline" label="View breakdown" />
-      </View>
+      ) : (
+        <Pressable accessibilityLabel="Edit budget" onPress={onEditBudget} className="mt-4 rounded-2xl bg-white/10 px-4 py-3 active:opacity-70">
+          <View className="flex-row items-center justify-between">
+            <Text className={`text-base font-bold ${overBudget ? "text-red-300" : "text-white"}`}>
+              {overBudget ? `${formatMoney(-remaining!)} over budget` : `${formatMoney(remaining!)} left`}
+            </Text>
+            <View className="flex-row items-center">
+              <Text className="text-sm text-white/70">of {formatMoney(budget)}</Text>
+              <Ionicons name="pencil" size={14} color="#ffffff" style={{ marginLeft: 6, opacity: 0.7 }} />
+            </View>
+          </View>
+          <View className="mt-2 h-2 overflow-hidden rounded-full bg-white/20">
+            <View className={`h-2 rounded-full ${overBudget ? "bg-red-400" : "bg-pin"}`} style={{ width: `${progress * 100}%` }} />
+          </View>
+        </Pressable>
+      )}
     </View>
   );
 }

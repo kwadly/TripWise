@@ -11,7 +11,7 @@ const INACTIVE = "#9CA3AF";
 export default function MainTabBar({ state }: BottomTabBarProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const isProfile = state.routes[state.index]?.name === "profile";
+  const isProfile = state.routes[state.index]?.name === "(profile)";
 
   return (
     <View

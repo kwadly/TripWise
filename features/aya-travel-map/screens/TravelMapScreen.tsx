@@ -1,61 +1,49 @@
-
+import { useState } from "react";
 import { View } from "react-native";
 import { router } from "expo-router";
-import { useState } from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
-
+import CountryMap from "@/components/maps/CountryMap";
+import type { MapFocus } from "@/components/maps/types";
+import { WORLD, centerOn } from "@/lib/geo";
 import AddVisitedPlacesSheet from "@/features/aya-travel-map/components/AddVisitedPlacesSheet";
-import StaticWorldMap from "@/features/aya-travel-map/components/StaticWorldMap";
 import MapToolbar from "@/features/aya-travel-map/components/MapToolbar";
 import VisitSummary from "@/features/aya-travel-map/components/VisitSummary";
-import { type VisitedCountry } from "@/features/aya-travel-map/data/visitedCountries";
+import { useMyVisitedCountries } from "@/features/aya-travel-map/hooks/useVisitedCountries";
 
 export default function TravelMapScreen() {
-  const [isSearchVisible, setIsSearchVisible] = useState(false);
-  const [visitedCountries, setVisitedCountries] = useState<VisitedCountry[]>([]);
-
-  function handleSelectCountry(country: VisitedCountry) {
-    setVisitedCountries((current) =>
-      current.some((visited) => visited.code === country.code)
-        ? current
-        : [...current, country]
-    );
-  }
+  const { visited, codes, toggle, adding } = useMyVisitedCountries();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [home, setHome] = useState<MapFocus | null>(null);
+  if (!home && visited.data) setHome(centerOn(visited.data));
+  const [picked, setFocus] = useState<MapFocus | null>(null);
+  const focus = picked ?? home ?? WORLD;
+  const flyTo = (c: { latitude: number; longitude: number }) => setFocus({ latitude: c.latitude, longitude: c.longitude, delta: 14 });
 
   return (
-    <SafeAreaView
-      edges={[]}
-      className="flex-1 bg-background"
-      style={{ flex: 1, minHeight: 0 }}
-    >
-      <View
-        className="flex-1 overflow-hidden bg-background"
-        style={{ flex: 1, minHeight: 0 }}
-      >
-        <StaticWorldMap />
-
-        <View
-          pointerEvents="box-none"
-          className="absolute left-0 right-0 top-0"
-        >
-          <MapToolbar onBack={() => router.back()} />
+    <View className="flex-1 bg-background">
+      <View className="flex-1 overflow-hidden">
+        <CountryMap countries={visited.data} focus={focus} />
+        <View pointerEvents="box-none" className="absolute left-0 right-0 top-0">
+          <MapToolbar
+            onBack={() => (router.canGoBack() ? router.back() : router.navigate("/profile"))}
+            onRecenter={() => setFocus(null)}
+          />
         </View>
       </View>
 
       <VisitSummary
-        countryCount={visitedCountries.length}
-        onAddVisitedPlaces={() => setIsSearchVisible(true)}
+        query={visited}
+        adding={adding}
+        onAdd={() => setSheetOpen(true)}
+        onFocus={flyTo}
+        onRemove={(c) => toggle(c.code, c.name)}
       />
-
 
       <AddVisitedPlacesSheet
-        onClose={() => setIsSearchVisible(false)}
-        onSelectCountry={handleSelectCountry}
-        selectedCountryCodes={visitedCountries.map(
-          (country) => country.code
-        )}
-        visible={isSearchVisible}
+        visible={sheetOpen}
+        selected={codes}
+        onClose={() => setSheetOpen(false)}
+        onSelect={(code, name) => toggle(code, name, flyTo)}
       />
-    </SafeAreaView>
+    </View>
   );
 }

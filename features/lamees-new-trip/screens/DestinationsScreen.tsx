@@ -1,14 +1,20 @@
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import { destinations } from '@/features/lamees-new-trip/data/travel';
+import { DESTINATIONS } from '@/features/lamees-new-trip/data/travel';
+import { usePlaceSearch } from '@/hooks/usePlaces';
+import { errorMessage } from '@/lib/errors';
+
+type Choice = { key: string; name: string; latitude: number; longitude: number };
 
 export default function DestinationsScreen() {
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState<string | null>(null);
-  const visibleDestinations = destinations.filter((item) =>
+  const [selected, setSelected] = useState<Choice | null>(null);
+  const visibleDestinations = DESTINATIONS.filter((item) =>
     `${item.city} ${item.country}`.toLowerCase().includes(query.toLowerCase()),
   );
+  const cities = usePlaceSearch(visibleDestinations.length ? '' : query, { type: 'locality' });
+  const toggle = (choice: Choice) => setSelected(selected?.key === choice.key ? null : choice);
 
   return (
     <View className="flex-1 bg-[#f5f3ee]">
@@ -24,7 +30,7 @@ export default function DestinationsScreen() {
           </Pressable>
           <View className="flex-row items-center rounded-full bg-[#c1cb9c]/45 px-3 py-2">
             <View className="mr-2 h-2 w-2 rounded-full bg-[#2f3a28]" />
-            <Text className="text-[10px] font-bold uppercase tracking-[1px] text-[#2f3a28]">Step 1 of 2</Text>
+            <Text className="text-[10px] font-bold uppercase tracking-[1px] text-[#2f3a28]">Step 1 of 3</Text>
           </View>
         </View>
         <Text className="mb-2 text-[28px] font-bold leading-[34px] text-[#2f3a28]">
@@ -48,11 +54,11 @@ export default function DestinationsScreen() {
         </Text>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
           {visibleDestinations.map((place) => {
-            const active = selected === place.id;
+            const active = selected?.key === place.id;
             return (
               <Pressable
                 key={place.id}
-                onPress={() => setSelected(active ? null : place.id)}
+                onPress={() => toggle({ key: place.id, name: place.city, latitude: place.latitude, longitude: place.longitude })}
                 className={`mb-2 flex-row items-center rounded-[17px] border px-3 py-2.5 ${active ? 'border-[#c1cb9c] bg-[#e7ecd4]' : 'border-[#2f3a28]/[0.06] bg-white'}`}
               >
                 <View className="relative mr-3">
@@ -71,10 +77,29 @@ export default function DestinationsScreen() {
               </Pressable>
             );
           })}
-          {visibleDestinations.length === 0 ? (
+          {cities.data?.map((city) => {
+            const active = selected?.key === city.id;
+            return (
+              <Pressable
+                key={city.id}
+                onPress={() => toggle({ key: city.id, name: city.name, latitude: city.latitude, longitude: city.longitude })}
+                className={`mb-2 flex-row items-center rounded-[17px] border px-3 py-3.5 ${active ? 'border-[#c1cb9c] bg-[#e7ecd4]' : 'border-[#2f3a28]/[0.06] bg-white'}`}
+              >
+                <View className="mr-3 h-[50px] w-[50px] items-center justify-center rounded-[14px] bg-[#dfe6d1]">
+                  <Text className="text-[20px]">📍</Text>
+                </View>
+                <View className="flex-1">
+                  <Text className="text-[14px] font-semibold text-[#2f3a28]">{city.name}</Text>
+                  <Text numberOfLines={1} className="mt-0.5 text-[11px] text-[#2f3a28]/60">{city.address}</Text>
+                </View>
+              </Pressable>
+            );
+          })}
+          {cities.loading ? <ActivityIndicator color="#2f3a28" className="py-6" /> : null}
+          {visibleDestinations.length === 0 && !cities.loading && (cities.error || cities.data?.length === 0 || query.trim().length < 2) ? (
             <View className="items-center rounded-[20px] bg-white px-5 py-8">
-              <Text className="text-[15px] font-semibold text-[#2f3a28]">No place by that name</Text>
-              <Text className="mt-1 text-center text-[12px] text-[#2f3a28]/60">Try a different city or country.</Text>
+              <Text className="text-[15px] font-semibold text-[#2f3a28]">{cities.error ? 'Search is unavailable' : 'No place by that name'}</Text>
+              <Text className="mt-1 text-center text-[12px] text-[#2f3a28]/60">{cities.error ? errorMessage(cities.error) : 'Try a different city or country.'}</Text>
             </View>
           ) : null}
         </ScrollView>
@@ -82,8 +107,14 @@ export default function DestinationsScreen() {
 
       <View className="border-t border-[#2f3a28]/[0.06] bg-[#f5f3ee] px-5 pb-6 pt-4">
         <LinkButton
-          onPress={() => selected && router.push({ pathname: '/new-trip/landmarks', params: { place: selected } })}
-          label="Explore landmarks"
+          onPress={() =>
+            selected &&
+            router.push({
+              pathname: '/new-trip/dates',
+              params: { destination: selected.name, lat: String(selected.latitude), lng: String(selected.longitude) },
+            })
+          }
+          label="Choose dates"
           disabled={!selected}
         />
       </View>

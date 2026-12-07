@@ -11,45 +11,35 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import {
-  visitedCountries,
-  type VisitedCountry,
-} from "@/features/aya-travel-map/data/visitedCountries";
+import { flagOf } from "@/lib/geo";
+import { COUNTRIES, POPULAR, countryName } from "@/features/aya-travel-map/data/countries";
 
 type Props = {
   visible: boolean;
-  selectedCountryCodes: string[];
+  selected: Set<string>;
   onClose: () => void;
-  onSelectCountry: (country: VisitedCountry) => void;
+  onSelect: (code: string, name: string) => void;
 };
 
-export default function AddVisitedPlacesSheet({
-  visible,
-  selectedCountryCodes,
-  onClose,
-  onSelectCountry,
-}: Props) {
+const popular = POPULAR.map((code) => [code, countryName(code)] as const);
+
+export default function AddVisitedPlacesSheet({ visible, selected, onClose, onSelect }: Props) {
   const [query, setQuery] = useState("");
   const { height: windowHeight } = useWindowDimensions();
   const sheetHeight = Math.min(windowHeight * 0.78, 760);
-  const filteredCountries = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase();
-    return normalizedQuery
-      ? visitedCountries.filter((country) =>
-          `${country.name} ${country.mapName} ${country.code}`
-            .toLocaleLowerCase()
-            .includes(normalizedQuery),
-        )
-      : visitedCountries;
-  }, [query]);
+  const term = query.trim().toLocaleLowerCase();
+  const results = useMemo(
+    () => (term ? COUNTRIES.filter(([code, name]) => name.toLocaleLowerCase().includes(term) || code.toLocaleLowerCase() === term) : popular),
+    [term],
+  );
 
   function closeSheet() {
     setQuery("");
     onClose();
   }
 
-  function selectCountry(country: VisitedCountry) {
-    onSelectCountry(country);
+  function selectCountry(code: string, name: string) {
+    onSelect(code, name);
     closeSheet();
   }
 
@@ -96,7 +86,7 @@ export default function AddVisitedPlacesSheet({
                 autoCapitalize="none"
                 className="ml-3 h-full flex-1 text-base text-ink"
                 onChangeText={setQuery}
-                placeholder="Search for a destination"
+                placeholder="Search any country"
                 placeholderTextColor="#737b80"
                 returnKeyType="search"
                 value={query}
@@ -112,30 +102,30 @@ export default function AddVisitedPlacesSheet({
               ) : null}
             </View>
             <Text className="mb-2 text-sm text-ink/60">
-              Select a country to show it on your map.
+              {term ? `${results.length} ${results.length === 1 ? "country" : "countries"}` : "Popular destinations"} · tap again to remove
             </Text>
             <FlatList
               className="flex-1"
-              data={filteredCountries}
+              data={results}
               keyboardShouldPersistTaps="handled"
-              keyExtractor={(country) => country.code}
+              keyExtractor={([code]) => code}
               ListEmptyComponent={
                 <Text className="py-8 text-center text-ink/60">
                   No countries found
                 </Text>
               }
-              renderItem={({ item }) => {
-                const isSelected = selectedCountryCodes.includes(item.code);
+              renderItem={({ item: [code, name] }) => {
+                const isSelected = selected.has(code);
                 return (
                   <Pressable
                     accessibilityRole="button"
                     accessibilityState={{ selected: isSelected }}
                     className="min-h-[58px] flex-row items-center border-b border-ink/10"
-                    onPress={() => selectCountry(item)}
+                    onPress={() => selectCountry(code, name)}
                   >
-                    <Text className="text-2xl">{item.flag}</Text>
+                    <Text className="text-2xl">{flagOf(code)}</Text>
                     <Text className="ml-4 flex-1 text-base text-ink">
-                      {item.name}
+                      {name}
                     </Text>
                     {isSelected ? (
                       <Feather name="check" size={20} color="#2f3a28" />
@@ -151,7 +141,7 @@ export default function AddVisitedPlacesSheet({
               }}
             />
             <Text className="pt-3 text-center text-sm text-ink/60">
-              {selectedCountryCodes.length} countries added
+              {selected.size} {selected.size === 1 ? "country" : "countries"} added
             </Text>
           </View>
         </KeyboardAvoidingView>

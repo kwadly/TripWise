@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "my-expo-app",
-    "slug": "my-expo-app",
+    "name": "TripWise",
+    "slug": "tripwise",
     "version": "1.0.0",
     "web": {
       "favicon": "./assets/favicon.png"
@@ -18,7 +18,22 @@
         }
       ],
       "expo-router",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "TripWise uses your location to recommend places near you."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "TripWise uses your photos to set your profile picture.",
+          "cameraPermission": "TripWise uses your camera to take your profile picture."
+        }
+      ],
+      "expo-sqlite",
+      "expo-status-bar"
     ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -34,6 +49,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       }
-    }
+    },
+    "scheme": "tripwise"
   }
 }
