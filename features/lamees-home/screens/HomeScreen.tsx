@@ -1,10 +1,12 @@
+
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Link, router } from 'expo-router';
 import TripwiseLogo from '@/components/brand/TripwiseLogo';
 import GuideCard from '@/components/guides/GuideCard';
 import StateView from '@/components/ui/StateView';
 import { formatRange, tripStatus } from '@/lib/dates';
-import type { Guide, TripWithCount } from '@/lib/types';
+import { useTrips } from '@/hooks/useTrips';
+import { useGuides } from '@/features/mohammed-guide/hooks/useGuides';
 
 const routes = [
   {
@@ -46,8 +48,8 @@ const routes = [
 ];
 
 export default function HomeScreen() {
-  const trips = { data: [] as TripWithCount[] };
-  const guides = { data: [] as Guide[], loading: false, error: null, reload: () => {} };
+  const trips = useTrips();
+  const guides = useGuides();
   const upcoming = (trips.data ?? []).filter((t) => tripStatus(t.start_date, t.end_date) !== 'Past trip');
 
   return (
@@ -95,8 +97,11 @@ export default function HomeScreen() {
                   <Text className="text-[19px] font-bold text-[#2f3a28]">Your trips</Text>
                   <Text className="mt-1 text-[12px] text-[#2f3a28]/65">Pick up where you left off</Text>
                 </View>
-                <Pressable onPress={() => router.navigate('/profile')} className="mb-0.5"><Text className="text-[13px] font-bold text-[#2f3a28]">See all</Text></Pressable>
+                <Pressable onPress={() => router.navigate('/profile')} className="mb-0.5">
+                  <Text className="text-[13px] font-bold text-[#2f3a28]">See all</Text>
+                </Pressable>
               </View>
+
               {upcoming.slice(0, 3).map((trip) => (
                 <Pressable
                   key={trip.id}
@@ -122,7 +127,9 @@ export default function HomeScreen() {
               <Text className="mt-1 text-[12px] text-[#2f3a28]/65">Three places, with room to make them yours</Text>
             </View>
             <Link href="/new-trip" asChild>
-              <Pressable className="mb-0.5"><Text className="text-[13px] font-bold text-[#2f3a28]">See all</Text></Pressable>
+              <Pressable className="mb-0.5">
+                <Text className="text-[13px] font-bold text-[#2f3a28]">See all</Text>
+              </Pressable>
             </Link>
           </View>
 
@@ -147,7 +154,9 @@ export default function HomeScreen() {
               <Text className="mt-1 text-[12px] text-[#2f3a28]/65">Local favorites, shared by travelers</Text>
             </View>
             <Link href="/guides" asChild>
-              <Pressable className="mb-0.5"><Text className="text-[13px] font-bold text-[#2f3a28]">See all</Text></Pressable>
+              <Pressable className="mb-0.5">
+                <Text className="text-[13px] font-bold text-[#2f3a28]">See all</Text>
+              </Pressable>
             </Link>
           </View>
 
